@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://cpl3jbickrbu5"]
+
+[ext_resource type="Texture2D" uid="uid://d3mdxida48cau" path="res://assets/img/coin_sheet.png" id="1_rwqht"]
+[ext_resource type="Script" uid="uid://1v4qs4h3vu2t" path="res://scenes/coin.gd" id="2_i64fm"]
+
+[sub_resource type="Animation" id="Animation_i64fm"]
+length = 7.8333335
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame_coords")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.53333336, 1.0666667, 1.5666667, 2.0333333, 2.4666667, 2.9, 3.4333334, 3.9333334, 4.4333334, 4.9333334, 5.4333334, 5.9, 6.366667, 6.866667, 7.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(0, 1), Vector2i(3, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(0, 1), Vector2i(3, 0), Vector2i(1, 1), Vector2i(2, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_11l1o"]
+resource_name = "coin_spin"
+length = 7.6666665
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:frame_coords")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1.0666667, 1.5333333, 2.0666666, 2.6, 3.1666667, 3.6666667, 4.1666665, 4.633333, 5.133333, 5.633333, 6.133333, 6.633333, 7.133333, 7.633333),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(0, 1), Vector2i(3, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(0, 1), Vector2i(3, 0), Vector2i(1, 1), Vector2i(1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_d14el"]
+_data = {
+&"RESET": SubResource("Animation_i64fm"),
+&"coin_spin": SubResource("Animation_11l1o")
+}
+
+[node name="Sprite2D" type="Sprite2D" unique_id=392249776]
+scale = Vector2(2, 2)
+texture = ExtResource("1_rwqht")
+hframes = 4
+vframes = 2
+script = ExtResource("2_i64fm")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1991202989]
+libraries/ = SubResource("AnimationLibrary_d14el")
+speed_scale = 5.5

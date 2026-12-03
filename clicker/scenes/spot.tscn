@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://c71wbxfrjmexr"]
+
+[ext_resource type="Script" uid="uid://dl3we4tots4yr" path="res://scenes/spot.gd" id="1_rj7cy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s1fef"]
+bg_color = Color(0.54901963, 0.69411767, 0.9411765, 0.21960784)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[node name="Spot" type="Control" unique_id=157556402]
+custom_minimum_size = Vector2(120, 104)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 120.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("1_rj7cy")
+
+[node name="Circle" type="Panel" parent="." unique_id=2126289370]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 5.0
+offset_right = 75.0
+offset_bottom = 35.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_s1fef")
+
+[node name="BuyButton" type="Button" parent="." unique_id=113432808]
+layout_mode = 0
+offset_top = -15.0
+offset_right = 120.0
+offset_bottom = 49.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Купить"

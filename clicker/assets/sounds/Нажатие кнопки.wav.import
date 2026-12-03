@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cypqvr88lw4ln"
+path="res://.godot/imported/Нажатие кнопки.wav-bc362754d29acd2b3b401ffcaf4a8652.sample"
+
+[deps]
+
+source_file="res://assets/sounds/Нажатие кнопки.wav"
+dest_files=["res://.godot/imported/Нажатие кнопки.wav-bc362754d29acd2b3b401ffcaf4a8652.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

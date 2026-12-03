@@ -1,0 +1,508 @@
+[gd_scene format=4 uid="uid://clrp1kunttkii"]
+
+[ext_resource type="Script" uid="uid://beurtgh4w3qa5" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Texture2D" uid="uid://dy0a3vpp2v3mf" path="res://assets/img/bground1.png" id="2_gee14"]
+[ext_resource type="FontFile" uid="uid://bwj35u6x7nf1i" path="res://assets/fonts/bitcell_memesbruh03.ttf" id="3_vtaks"]
+[ext_resource type="AudioStream" uid="uid://c34ov3o3baco1" path="res://assets/sounds/slider_sound1.wav" id="4_gee14"]
+[ext_resource type="Script" uid="uid://b8bbpqdu2qdc" path="res://scripts/game_world.gd" id="5_dinhu"]
+[ext_resource type="Texture2D" uid="uid://bfecedmthui4b" path="res://assets/img/bugmoney.png" id="6_kvuet"]
+[ext_resource type="AudioStream" uid="uid://myrrha0g3ddr" path="res://assets/sounds/click_sound.wav" id="7_0tnpc"]
+[ext_resource type="PackedScene" uid="uid://c71wbxfrjmexr" path="res://scenes/spot.tscn" id="7_trtic"]
+[ext_resource type="AudioStream" uid="uid://cm6ummlvh7cix" path="res://assets/sounds/pickup.wav" id="7_vtaks"]
+[ext_resource type="AudioStream" uid="uid://bx6ux3aghgpfc" path="res://assets/sounds/background_music.mp3" id="8_gee14"]
+
+[sub_resource type="GDScript" id="GDScript_fc0e3"]
+script/source = "extends Button
+"
+
+[sub_resource type="AudioStreamWAV" id="AudioStreamWAV_feb5d"]
+data = PackedByteArray("cW9hZgAAAm0BAKxEAm0BGAAAAAAAAAAAAAAAAOAAQADviSGiCiCCmFxYJTIDBJJYPt1ssgkJhExiCAsyCiEgkmI5SIIBIDRIOghhktitlmgj1UwrGldYSlKYA0oIAKQSVBAjtIAggEgd6gxU2KeK+ybbdLpbLJJJFEgIoLeFIBBAQQQCDNKSAUQASQSAAAI/TFEAgEEpppouESGiQ0w0wxDpftd7t5vVF0E2MEoAJpAUQgrnCEUUERCMaAAREYRSQgEEEFQAkAggkksMMIoYUDIBBBAa/zSaHwJNEIgAApoMggACgUAHHgZDi5C/A//4FktihsthssMQwwQwCAQCmhCaTQCKIQACEhFFAAIhAoEUAAEUQiECihAAAAAAAAAA")
+format = 3
+
+[sub_resource type="GDScript" id="GDScript_7jktm"]
+script/source = "extends Button
+"
+
+[sub_resource type="GDScript" id="GDScript_ryrav"]
+script/source = "extends Button
+"
+
+[sub_resource type="GDScript" id="GDScript_eow3j"]
+script/source = "extends Button
+"
+
+[sub_resource type="GDScript" id="GDScript_j5wjh"]
+script/source = "extends Button
+"
+
+[sub_resource type="GDScript" id="GDScript_vef74"]
+script/source = "extends Button
+"
+
+[sub_resource type="GDScript" id="GDScript_hve3p"]
+script/source = "extends Button
+"
+
+[sub_resource type="GDScript" id="GDScript_mfdv2"]
+script/source = "extends Button
+"
+
+[node name="Main" type="Control" unique_id=1264589803]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_game")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1195953478]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_gee14")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MainMenu" type="VBoxContainer" parent="." unique_id=1985462465]
+custom_minimum_size = Vector2(199, 0)
+custom_maximum_size = Vector2(125, 200)
+propagate_maximum_size = false
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 77.0
+offset_top = -105.0
+offset_right = 177.0
+offset_bottom = 31.0
+grow_vertical = 2
+scale = Vector2(1.454226, 1.2767218)
+
+[node name="PlayButton" type="Button" parent="MainMenu" unique_id=225738958]
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 28
+text = "Старт"
+script = SubResource("GDScript_fc0e3")
+
+[node name="Start" type="AudioStreamPlayer2D" parent="MainMenu/PlayButton" unique_id=598925275]
+stream = SubResource("AudioStreamWAV_feb5d")
+
+[node name="SettingButton" type="Button" parent="MainMenu" unique_id=1583839814]
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 28
+text = "Настройки"
+script = SubResource("GDScript_7jktm")
+
+[node name="Start" type="AudioStreamPlayer2D" parent="MainMenu/SettingButton" unique_id=180618634]
+stream = SubResource("AudioStreamWAV_feb5d")
+bus = &"SFX"
+
+[node name="ContactButton" type="Button" parent="MainMenu" unique_id=87492129]
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 28
+text = "Контакты"
+script = SubResource("GDScript_ryrav")
+
+[node name="Start" type="AudioStreamPlayer2D" parent="MainMenu/ContactButton" unique_id=1182332570]
+stream = SubResource("AudioStreamWAV_feb5d")
+bus = &"SFX"
+
+[node name="ExitButton" type="Button" parent="MainMenu" unique_id=410231054]
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 28
+text = "Выход"
+script = SubResource("GDScript_eow3j")
+
+[node name="Start" type="AudioStreamPlayer2D" parent="MainMenu/ExitButton" unique_id=706103456]
+stream = SubResource("AudioStreamWAV_feb5d")
+bus = &"SFX"
+
+[node name="Settings" type="PanelContainer" parent="." unique_id=38668859]
+visible = false
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -41.5
+offset_right = 100.0
+offset_bottom = 54.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginS" type="MarginContainer" parent="Settings" unique_id=1593748201]
+layout_mode = 2
+theme_override_constants/margin_left = 35
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 20
+
+[node name="ContentS" type="VBoxContainer" parent="Settings/MarginS" unique_id=1818723198]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TitleLabel" type="Label" parent="Settings/MarginS/ContentS" unique_id=1935847442]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/line_spacing = -15
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 45
+text = "Настройки
+"
+
+[node name="MasterLabel" type="Label" parent="Settings/MarginS/ContentS" unique_id=1386472827]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Общая громкость"
+
+[node name="MasterSlider" type="HSlider" parent="Settings/MarginS/ContentS" unique_id=1118931243]
+layout_mode = 2
+max_value = 1.0
+step = 0.1
+value = 1.0
+
+[node name="slider_sound" type="AudioStreamPlayer2D" parent="Settings/MarginS/ContentS/MasterSlider" unique_id=306742888]
+stream = ExtResource("4_gee14")
+
+[node name="SFXLabel" type="Label" parent="Settings/MarginS/ContentS" unique_id=1602969277]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Звуки"
+
+[node name="SFXSlider" type="HSlider" parent="Settings/MarginS/ContentS" unique_id=1127112362]
+layout_mode = 2
+max_value = 1.0
+step = 0.1
+value = 1.0
+
+[node name="slider_sound" type="AudioStreamPlayer2D" parent="Settings/MarginS/ContentS/SFXSlider" unique_id=1791607509]
+stream = ExtResource("4_gee14")
+
+[node name="MusicLabel" type="Label" parent="Settings/MarginS/ContentS" unique_id=1937782590]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Музыка"
+
+[node name="MusicSlider" type="HSlider" parent="Settings/MarginS/ContentS" unique_id=774278362]
+layout_mode = 2
+max_value = 1.0
+step = 0.1
+value = 1.0
+
+[node name="FullscreenCheck" type="CheckButton" parent="Settings/MarginS/ContentS" unique_id=1245056024]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_font_sizes/font_size = 22
+text = "Полноэкранный режим"
+
+[node name="Start" type="AudioStreamPlayer2D" parent="Settings/MarginS/ContentS/FullscreenCheck" unique_id=1362271214]
+stream = SubResource("AudioStreamWAV_feb5d")
+bus = &"SFX"
+
+[node name="Spacer" type="Control" parent="Settings/MarginS/ContentS" unique_id=2064549798]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackButton" type="Button" parent="Settings/MarginS/ContentS" unique_id=1603805233]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/h_separation = 4
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 25
+text = "Выход"
+script = SubResource("GDScript_j5wjh")
+
+[node name="Start" type="AudioStreamPlayer2D" parent="Settings/MarginS/ContentS/BackButton" unique_id=1872617394]
+stream = SubResource("AudioStreamWAV_feb5d")
+bus = &"SFX"
+
+[node name="Contacts" type="PanelContainer" parent="." unique_id=1224825563]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -88.5
+offset_right = 300.0
+offset_bottom = 88.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginC" type="MarginContainer" parent="Contacts" unique_id=540935411]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="ContentC" type="VBoxContainer" parent="Contacts/MarginC" unique_id=347332989]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Contacts/MarginC/ContentC" unique_id=618120611]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 42
+text = "Контакты"
+horizontal_alignment = 1
+
+[node name="EmailLabel" type="Label" parent="Contacts/MarginC/ContentC" unique_id=567246924]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 28
+text = "Почта: Chistiakovegor@yandex.ru"
+horizontal_alignment = 1
+
+[node name="TelegramLabel" type="Label" parent="Contacts/MarginC/ContentC" unique_id=868443540]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 28
+text = "ТГК: В разработке (скоро будет)"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Contacts/MarginC/ContentC" unique_id=740931352]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 24
+text = "Назад"
+script = SubResource("GDScript_j5wjh")
+
+[node name="Start" type="AudioStreamPlayer2D" parent="Contacts/MarginC/ContentC/BackButton" unique_id=1545588992]
+stream = SubResource("AudioStreamWAV_feb5d")
+bus = &"SFX"
+
+[node name="Game" type="Control" parent="." unique_id=702331068]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_dinhu")
+
+[node name="MenuButton" type="Button" parent="Game" unique_id=871051436]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -156.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 56.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 24
+text = "Меню"
+script = SubResource("GDScript_vef74")
+
+[node name="CoinBox" type="HBoxContainer" parent="Game" unique_id=417985760]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 56.0
+offset_bottom = 56.0
+
+[node name="TextureRect" type="TextureRect" parent="Game/CoinBox" unique_id=35621109]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("6_kvuet")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinLabel" type="Label" parent="Game/CoinBox" unique_id=1691725448]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.98234254, 0.9823423, 0.9823424, 1)
+theme_override_font_sizes/font_size = 28
+text = "0"
+
+[node name="Pickup" type="AudioStreamPlayer2D" parent="Game/CoinBox" unique_id=1421298923]
+stream = ExtResource("7_vtaks")
+volume_db = 1.0
+attenuation = 3.9999928
+max_polyphony = 6
+panning_strength = 0.0
+
+[node name="GainLabel" type="Label" parent="Game" unique_id=235085295]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 60.0
+offset_right = 56.0
+offset_bottom = 74.0
+theme_override_font_sizes/font_size = 24
+text = "+0"
+
+[node name="CampButton" type="Button" parent="Game" unique_id=143262938]
+visible = false
+custom_minimum_size = Vector2(220, 140)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -108.0
+offset_top = -142.0
+offset_right = 112.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+action_mode = 0
+text = "Лагерь"
+
+[node name="Click" type="AudioStreamPlayer2D" parent="Game/CampButton" unique_id=593583338]
+stream = ExtResource("7_0tnpc")
+
+[node name="CoinLayer" type="Node2D" parent="Game" unique_id=845231477]
+texture_filter = 1
+
+[node name="CoinSpawnZone" type="ColorRect" parent="Game" unique_id=1893935286]
+visible = false
+layout_mode = 0
+offset_left = 258.0
+offset_top = 657.0
+offset_right = 888.0
+offset_bottom = 694.0
+mouse_filter = 2
+
+[node name="SpotLeft" parent="Game" unique_id=157556402 instance=ExtResource("7_trtic")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -178.0
+offset_right = -200.0
+offset_bottom = -74.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="SpotCenter" parent="Game" unique_id=193937315 instance=ExtResource("7_trtic")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_top = -208.0
+offset_right = 60.0
+offset_bottom = -104.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="SpotRight" parent="Game" unique_id=154525542 instance=ExtResource("7_trtic")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 200.0
+offset_top = -178.0
+offset_right = 320.0
+offset_bottom = -74.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ConfirmOverlay" type="ColorRect" parent="Game" unique_id=235712661]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="CenterContainer" type="CenterContainer" parent="Game/ConfirmOverlay" unique_id=46006057]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Game/ConfirmOverlay/CenterContainer" unique_id=1923469674]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="QuestionLabel" type="Label" parent="Game/ConfirmOverlay/CenterContainer/VBoxContainer" unique_id=1901698027]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 32
+text = "Вы точно хотите выйти в главное меню?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Game/ConfirmOverlay/CenterContainer/VBoxContainer" unique_id=724438439]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ConfirmExitButton" type="Button" parent="Game/ConfirmOverlay/CenterContainer/VBoxContainer/HBoxContainer" unique_id=1279612752]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 24
+text = "Выйти в меню"
+script = SubResource("GDScript_hve3p")
+
+[node name="StayButton" type="Button" parent="Game/ConfirmOverlay/CenterContainer/VBoxContainer/HBoxContainer" unique_id=390865710]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_vtaks")
+theme_override_font_sizes/font_size = 24
+text = "Остаться в игре"
+script = SubResource("GDScript_mfdv2")
+
+[node name="MusicPlayer" type="AudioStreamPlayer2D" parent="." unique_id=511363247]
+stream = ExtResource("8_gee14")
+autoplay = true
+bus = &"Music"
+
+[connection signal="pressed" from="MainMenu/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="MainMenu/SettingButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="MainMenu/ContactButton" to="." method="_on_contact_button_pressed"]
+[connection signal="pressed" from="MainMenu/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="value_changed" from="Settings/MarginS/ContentS/MasterSlider" to="." method="_on_master_slider_value_changed"]
+[connection signal="value_changed" from="Settings/MarginS/ContentS/SFXSlider" to="." method="_on_sfx_slider_value_changed"]
+[connection signal="value_changed" from="Settings/MarginS/ContentS/MusicSlider" to="." method="_on_music_slider_value_changed"]
+[connection signal="toggled" from="Settings/MarginS/ContentS/FullscreenCheck" to="." method="_on_fullscreen_check_toggled"]
+[connection signal="pressed" from="Settings/MarginS/ContentS/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="Contacts/MarginC/ContentC/BackButton" to="." method="_on_contacts_back_button_pressed"]
+[connection signal="pressed" from="Game/MenuButton" to="." method="_on_game_menu_button_pressed"]
+[connection signal="pressed" from="Game/ConfirmOverlay/CenterContainer/VBoxContainer/HBoxContainer/ConfirmExitButton" to="." method="_on_confirm_exit_button_pressed"]
+[connection signal="pressed" from="Game/ConfirmOverlay/CenterContainer/VBoxContainer/HBoxContainer/StayButton" to="." method="_on_stay_button_pressed"]
