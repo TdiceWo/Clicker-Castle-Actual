@@ -493,8 +493,6 @@ stream = ExtResource("8_gee14")
 autoplay = true
 bus = &"Music"
 
-[node name="Node2D" type="Node2D" parent="." unique_id=972660237]
-
 [connection signal="pressed" from="MainMenu/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="MainMenu/SettingButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="MainMenu/ContactButton" to="." method="_on_contact_button_pressed"]
