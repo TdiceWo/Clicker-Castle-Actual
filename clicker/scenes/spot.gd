@@ -21,11 +21,12 @@ func _process(_delta: float) -> void:
 	buy_button.visible = hovered
 
 
-func set_price(price: int) -> void:
+func set_price(price: int, is_upgrade: bool = false) -> void:
+	var word := "Улучшить" if is_upgrade else "Купить"
 	if price == 0:
-		buy_button.text = "Купить\nБесплатно"
+		buy_button.text = word + "\nБесплатно"
 	else:
-		buy_button.text = "Купить\n%d" % price
+		buy_button.text = word + "\n%d" % price
 
 
 func _on_buy_button_pressed() -> void:

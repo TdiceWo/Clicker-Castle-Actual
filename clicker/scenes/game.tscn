@@ -6,10 +6,13 @@
 [ext_resource type="AudioStream" uid="uid://c34ov3o3baco1" path="res://assets/sounds/slider_sound1.wav" id="4_gee14"]
 [ext_resource type="Script" uid="uid://b8bbpqdu2qdc" path="res://scripts/game_world.gd" id="5_dinhu"]
 [ext_resource type="Texture2D" uid="uid://bfecedmthui4b" path="res://assets/img/bugmoney.png" id="6_kvuet"]
+[ext_resource type="Script" uid="uid://b2fd56r11wp7b" path="res://scripts/building_stage.gd" id="6_trtic"]
 [ext_resource type="AudioStream" uid="uid://myrrha0g3ddr" path="res://assets/sounds/click_sound.wav" id="7_0tnpc"]
 [ext_resource type="PackedScene" uid="uid://c71wbxfrjmexr" path="res://scenes/spot.tscn" id="7_trtic"]
 [ext_resource type="AudioStream" uid="uid://cm6ummlvh7cix" path="res://assets/sounds/pickup.wav" id="7_vtaks"]
 [ext_resource type="AudioStream" uid="uid://bx6ux3aghgpfc" path="res://assets/sounds/background_music.mp3" id="8_gee14"]
+[ext_resource type="AudioStream" uid="uid://som812wh8dee" path="res://assets/sounds/upgrade_side_sound.MP3" id="10_dinhu"]
+[ext_resource type="AudioStream" uid="uid://ehf5ifuwu2so" path="res://assets/sounds/building_sound.MP3" id="11_kvuet"]
 
 [sub_resource type="GDScript" id="GDScript_fc0e3"]
 script/source = "extends Button
@@ -304,6 +307,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_dinhu")
+left_stages = Array[ExtResource("6_trtic")]([null, null, null])
 
 [node name="MenuButton" type="Button" parent="Game" unique_id=871051436]
 custom_minimum_size = Vector2(140, 40)
@@ -487,6 +491,14 @@ theme_override_fonts/font = ExtResource("3_vtaks")
 theme_override_font_sizes/font_size = 24
 text = "Остаться в игре"
 script = SubResource("GDScript_mfdv2")
+
+[node name="UpgradeSideSound" type="AudioStreamPlayer2D" parent="Game" unique_id=782221727]
+stream = ExtResource("10_dinhu")
+bus = &"SFX"
+
+[node name="BuildingSound" type="AudioStreamPlayer2D" parent="Game" unique_id=428640831]
+stream = ExtResource("11_kvuet")
+bus = &"SFX"
 
 [node name="MusicPlayer" type="AudioStreamPlayer2D" parent="." unique_id=511363247]
 stream = ExtResource("8_gee14")

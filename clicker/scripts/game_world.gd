@@ -14,6 +14,16 @@ const PART_COSTS := {
 # ---------- Лагерь: заглушка и положение частей ----------
 const CAMP_PLACEHOLDER := preload("res://assets/img/camp_placeholder.png")
 const GROW_TIME := 0.3          # за сколько секунд центральная кнопка вырастает
+const MAX_LEVEL := 3
+const UPGRADE_DELAY := 1.0        # пауза после улучшения стороны
+const CONSTRUCTION_TIME := 3.0    # длительность стройки
+# Во сколько раз больше размер текстуры на 1, 2, 3 уровне (пока временно)
+const LEVEL_SCALE := [1.0, 1.2, 1.4]
+const PART_NODES := {
+	"left": "LeftBuilding",
+	"center": "CenterBuilding",
+	"right": "RightBuilding",
+}
 
 # Отступы (left, top, right, bottom) от нижней середины экрана, как у CampButton и Spot
 const BUILDING_OFFSETS := {
@@ -43,6 +53,15 @@ const COLLECT_DELAY := 0.8     # пауза без кликов перед сб�
 var coins: int = 0
 var click_power: int = 1
 var part_levels := {"left": 0, "center": 0, "right": 0}   # 0 = не куплена
+var busy := {"left": false, "center": false, "right": false}   # идёт улучшение стороны
+var construction_active := false     # идёт стройка всего лагеря
+var game_epoch := 0                  # растёт при сбросе игры (F2)
+var construction_rect: TextureRect
+@export var left_stages: Array[BuildingStage] = []
+@export var center_stages: Array[BuildingStage] = []
+@export var right_stages: Array[BuildingStage] = []
+var debug_rects := {}          # временные размеры из режима правки (шаг 6)
+var anim_enabled := false      # анимации появления включаются после загрузки игры
 
 var gain_total: int = 0        # сколько монет добавилось за последний сбор
 var gain_tween: Tween
@@ -62,6 +81,8 @@ var collect_timer: Timer
 @onready var click: AudioStreamPlayer2D = $CampButton/Click
 @onready var pickup: AudioStreamPlayer2D = $CoinBox/Pickup
 @onready var spawn_zone: ColorRect = $CoinSpawnZone
+@onready var upgrade_side_sound: AudioStreamPlayer2D = $UpgradeSideSound
+@onready var building_sound: AudioStreamPlayer2D = $BuildingSound
 
 var center_building: TextureRect
 var left_building: TextureRect
@@ -97,21 +118,6 @@ func _ensure_building(node_name: String) -> TextureRect:
 	return rect
 
 
-# Ставит текстуру по текущему уровню части, а если её нет, то заглушку
-func _apply_building_texture(rect: TextureRect, node_name: String) -> void:
-	var level: int = part_levels[BUILDING_PARTS[node_name]]
-	var paths: Array = BUILDING_TEXTURES[node_name]
-	var path := ""
-	if level >= 1 and level <= paths.size():
-		path = paths[level - 1]
-	if path != "" and ResourceLoader.exists(path):
-		rect.texture = load(path)
-		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		rect.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
-	else:
-		rect.texture = CAMP_PLACEHOLDER
-		rect.stretch_mode = TextureRect.STRETCH_SCALE
-		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _refresh_textures() -> void:
@@ -131,33 +137,39 @@ func _setup_buildings() -> void:
 	left_building = _ensure_building("LeftBuilding")
 	right_building = _ensure_building("RightBuilding")
 	refresh_camp()
+	anim_enabled = true
 
 
 # Кнопка лагеря невидима, чтобы были видны текстуры под ней; при наведении слегка подсвечивается
 func _style_camp_button() -> void:
 	camp_button.text = ""
-	var hover := StyleBoxFlat.new()
-	hover.bg_color = Color(1, 1, 1, 0.12)
-	var pressed := StyleBoxFlat.new()
-	pressed.bg_color = Color(1, 1, 1, 0.25)
-	camp_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	camp_button.add_theme_stylebox_override("hover", hover)
-	camp_button.add_theme_stylebox_override("pressed", pressed)
+	var empty := StyleBoxEmpty.new()
+	for style_name in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		camp_button.add_theme_stylebox_override(style_name, empty)
 
 
-# Растягивает CampButton на все купленные части лагеря
 func _update_camp_button(animate: bool) -> void:
-	var l := camp_base.x
-	var t := camp_base.y
-	var r := camp_base.z
-	var b := camp_base.w
+	# базовый прямоугольник растёт вместе с центром (на 1 уровне он не меняется)
+	var c1: Array = _rect_for("CenterBuilding", 1)
+	var cl: Array = _rect_for("CenterBuilding", maxi(part_levels["center"], 1))
+	var sx: float = (cl[2] - cl[0]) / (c1[2] - c1[0])
+	var sy: float = (cl[3] - cl[1]) / (c1[3] - c1[1])
+	var base_cx: float = (camp_base.x + camp_base.z) / 2.0
+	var base_w: float = (camp_base.z - camp_base.x) * sx
+	var base_h: float = (camp_base.w - camp_base.y) * sy
+	var l: float = base_cx - base_w / 2.0
+	var r: float = base_cx + base_w / 2.0
+	var b: float = camp_base.w
+	var t: float = b - base_h
+
+	# плюс купленные левая и правая стороны
 	for part in ["left", "right"]:
-		var building: TextureRect = left_building if part == "left" else right_building
-		if building != null and part_levels[part] >= 1:
-			l = minf(l, building.offset_left)
-			t = minf(t, building.offset_top)
-			r = maxf(r, building.offset_right)
-			b = maxf(b, building.offset_bottom)
+		if part_levels[part] >= 1:
+			var o: Array = _rect_for(PART_NODES[part], part_levels[part])
+			l = minf(l, o[0])
+			t = minf(t, o[1])
+			r = maxf(r, o[2])
+			b = maxf(b, o[3])
 
 	if camp_tween != null:
 		camp_tween.kill()
@@ -172,7 +184,6 @@ func _update_camp_button(animate: bool) -> void:
 		camp_button.offset_top = t
 		camp_button.offset_right = r
 		camp_button.offset_bottom = b
-
 
 func _ready() -> void:
 	camp_base = Vector4(camp_button.offset_left, camp_button.offset_top,
@@ -216,42 +227,6 @@ func _on_camp_pressed() -> void:
 	collect_timer.start()           # каждый клик перезапускает отсчёт
 
 
-# ---------- Покупка частей лагеря ----------
-func buy_part(part: String) -> void:
-	var level: int = part_levels[part]
-	if level >= 1:                      # пока умеем только 1 уровень
-		return
-	var price: int = PART_COSTS[part][level]
-	if coins < price:                   # не хватает денег
-		return
-	coins -= price
-	part_levels[part] += 1
-	update_ui()
-	refresh_camp(true)
-	save_game()
-
-
-# Показывает/прячет всё в зависимости от купленного
-func refresh_camp(animate: bool = false) -> void:
-	var center_bought: bool = part_levels["center"] >= 1
-
-	camp_button.visible = center_bought
-	if center_building != null:
-		center_building.visible = center_bought
-	if left_building != null:
-		left_building.visible = part_levels["left"] >= 1
-	if right_building != null:
-		right_building.visible = part_levels["right"] >= 1
-	
-	_refresh_textures()
-	_update_camp_button(animate)
-	spot_center.visible = not center_bought
-	spot_left.visible = center_bought and part_levels["left"] < 1
-	spot_right.visible = center_bought and part_levels["right"] < 1
-
-	spot_center.set_price(PART_COSTS["center"][0])
-	spot_left.set_price(PART_COSTS["left"][0])
-	spot_right.set_price(PART_COSTS["right"][0])
 
 
 # ---------- Монеты ----------
@@ -294,14 +269,16 @@ func spawn_popup(pos: Vector2) -> void:
 	tween.chain().tween_callback(box.queue_free)
 
 
-# Падающая монетка, остаётся лежать у места клика
+const SPAWN_ZONE_SIZE := Vector2(630, 37)   # размер зоны, где падают монеты
+const SPAWN_ZONE_BOTTOM := -20.0             # насколько выше низа экрана кончается зона
+
 func _random_spawn_point() -> Vector2:
-	var rect := spawn_zone.get_global_rect()
-	var global_pos := Vector2(
-		randf_range(rect.position.x, rect.end.x),
-		randf_range(rect.position.y, rect.end.y)
-	)
-	return coin_layer.to_local(global_pos)
+	var bottom := size.y + SPAWN_ZONE_BOTTOM
+	var left := size.x / 2.0 - SPAWN_ZONE_SIZE.x / 2.0
+	var local_pos := Vector2(
+		left + randf() * SPAWN_ZONE_SIZE.x,
+		bottom - randf() * SPAWN_ZONE_SIZE.y)
+	return coin_layer.to_local(global_position + local_pos)
 
 
 func spawn_coin(pos: Vector2) -> void:
@@ -437,9 +414,339 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F2:        # полный сброс прогресса
 			coins = 0
 			pending_amount = 0
+			game_epoch += 1
+			for p in busy:
+				busy[p] = false
+			construction_active = false
+			if construction_rect != null:
+				construction_rect.visible = false
 			click_power = 1
 			for part in part_levels.keys():
 				part_levels[part] = 0
 			update_ui()
 			refresh_camp()
 			save_game()
+			
+
+# ================== УЛУЧШЕНИЯ ЗАМКА (задача 1, этап 1) ==================
+
+# Сколько уровней облика завершено (минимум из трёх сторон)
+func appearance_level() -> int:
+	return mini(part_levels["left"], mini(part_levels["center"], part_levels["right"]))
+
+
+# Можно ли сейчас купить/улучшить сторону
+func can_upgrade(part: String) -> bool:
+	var lvl: int = part_levels[part]
+	if lvl >= MAX_LEVEL:
+		return false
+	if lvl == 0:
+		return part == "center" or part_levels["center"] >= 1
+	return appearance_level() >= lvl      # остальные стороны уже догнали этот уровень
+
+
+# Размер и позиция постройки на нужном уровне (offset left, top, right, bottom)
+func _default_rect_for(node_name: String, level: int) -> Array:
+	var o: Array = BUILDING_OFFSETS[node_name]
+	var s: float = LEVEL_SCALE[clampi(level, 1, 3) - 1]
+	var cx: float = (o[0] + o[2]) / 2.0
+	var w: float = (o[2] - o[0]) * s
+	var h: float = (o[3] - o[1]) * s
+	return [cx - w / 2.0, o[3] - h, cx + w / 2.0, o[3]]
+
+
+func _spot_for(part: String) -> Control:
+	match part:
+		"left": return spot_left
+		"right": return spot_right
+	return spot_center
+
+
+func building_for(part: String) -> TextureRect:
+	match part:
+		"left": return left_building
+		"right": return right_building
+	return center_building
+
+
+# Ставит кругляш чуть выше верхнего края текстуры
+func _place_spot(spot: Control, part: String) -> void:
+	var lvl: int = maxi(part_levels[part], 1)
+	var o: Array = _rect_for(PART_NODES[part], lvl)
+	var cx: float = (o[0] + o[2]) / 2.0
+	var top: float = o[1] - 35.0 - 12.0      # 35 = низ кружка в Spot, 12 = зазор
+	spot.offset_left = cx - 60.0
+	spot.offset_right = cx + 60.0
+	spot.offset_top = top
+	spot.offset_bottom = top + 104.0
+
+
+func _apply_building_texture(rect: TextureRect, node_name: String) -> void:
+	var part: String = BUILDING_PARTS[node_name]
+	var level: int = part_levels[part]
+	if level < 1:
+		return
+	var o: Array = _rect_for(node_name, level)
+	rect.offset_left = o[0]
+	rect.offset_top = o[1]
+	rect.offset_right = o[2]
+	rect.offset_bottom = o[3]
+
+	# настоящая текстура: 1 уровень сразу, 2-3 только когда подтянулись все стороны
+	var done: bool = level <= 1 or appearance_level() >= level
+	var stage := _stage_for(node_name, level)
+	var tex: Texture2D = null
+	if done:
+		if stage != null and stage.texture != null:
+			tex = stage.texture                      # из Инспектора
+		else:
+			var paths: Array = BUILDING_TEXTURES[node_name]
+			var path: String = paths[level - 1]
+			if path != "" and ResourceLoader.exists(path):
+				tex = load(path)
+
+	if tex != null:
+		rect.texture = tex
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	else:
+		rect.texture = CAMP_PLACEHOLDER
+		rect.stretch_mode = TextureRect.STRETCH_SCALE
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	# анимация появления: только когда картинка действительно появилась на экране
+	var key := "%d_%s" % [level, "tex" if tex != null else "ph"]
+	if not rect.visible:
+		rect.set_meta("shown_key", "")
+	elif rect.get_meta("shown_key", "") != key:
+		rect.set_meta("shown_key", key)
+		if anim_enabled:
+			_play_appear(rect, stage)
+
+
+# Покупка и улучшение
+func buy_part(part: String) -> void:
+	if busy[part] or construction_active or not can_upgrade(part):
+		return
+	var level: int = part_levels[part]
+	var price: int = PART_COSTS[part][level]
+	if coins < price:
+		return
+	coins -= price
+	part_levels[part] += 1
+	update_ui()
+	if part_levels[part] == 1:
+		refresh_camp(true)          # 1 уровень работает как раньше
+	else:
+		_upgrade_side(part)         # 2 и 3 уровень: задержка и заглушка
+	save_game()
+
+
+# Показывает/прячет всё в зависимости от состояния
+func refresh_camp(animate: bool = false) -> void:
+	var center_bought: bool = part_levels["center"] >= 1
+	camp_button.visible = center_bought
+
+	if center_building != null:
+		center_building.visible = center_bought and not construction_active and not busy["center"]
+	if left_building != null:
+		left_building.visible = part_levels["left"] >= 1 and not construction_active and not busy["left"]
+	if right_building != null:
+		right_building.visible = part_levels["right"] >= 1 and not construction_active and not busy["right"]
+
+	_refresh_textures()
+	_update_camp_button(animate)
+
+	for part in PART_NODES:
+		var spot := _spot_for(part)
+		var lvl: int = part_levels[part]
+		spot.visible = can_upgrade(part) and not busy[part] and not construction_active
+		if lvl < MAX_LEVEL:
+			spot.set_price(PART_COSTS[part][lvl], lvl >= 1)
+		_place_spot(spot, part)
+
+
+# Улучшение стороны: старая текстура пропадает, через 1 сек заглушка и звук
+func _upgrade_side(part: String) -> void:
+	var epoch := game_epoch
+	busy[part] = true
+	refresh_camp()
+	await get_tree().create_timer(UPGRADE_DELAY).timeout
+	if epoch != game_epoch:
+		return                      # игру сбросили, пока ждали
+	busy[part] = false
+	refresh_camp()
+	upgrade_side_sound.play()
+	_try_start_construction(part)
+
+
+# Стройка стартует, когда все три стороны дошли до одного уровня
+func _try_start_construction(part: String) -> void:
+	if construction_active or busy.values().has(true):
+		return
+	if appearance_level() != part_levels[part]:
+		return
+	_start_construction(part_levels[part])
+
+
+func _start_construction(level: int) -> void:
+	var epoch := game_epoch
+	construction_active = true
+
+	# заглушка размером со весь лагерь
+	var l := INF
+	var t := INF
+	var r := -INF
+	var b := -INF
+	for node_name in BUILDING_PARTS:
+		var o: Array = _rect_for(node_name, level)
+		l = minf(l, o[0])
+		t = minf(t, o[1])
+		r = maxf(r, o[2])
+		b = maxf(b, o[3])
+	var cr := _get_construction_rect()
+	cr.offset_left = l
+	cr.offset_top = t
+	cr.offset_right = r
+	cr.offset_bottom = b
+	cr.visible = true
+
+	refresh_camp()                  # прячет три стороны и кругляши
+	building_sound.play()
+	await get_tree().create_timer(CONSTRUCTION_TIME).timeout
+	if epoch != game_epoch:
+		return
+
+	construction_active = false
+	cr.visible = false
+	refresh_camp()                  # теперь показывает новые текстуры (или заглушки)
+	save_game()
+
+
+func _get_construction_rect() -> TextureRect:
+	if construction_rect == null:
+		construction_rect = TextureRect.new()
+		construction_rect.texture = CAMP_PLACEHOLDER
+		construction_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		construction_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		construction_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		construction_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		construction_rect.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		var main := get_parent()
+		main.add_child(construction_rect)
+		var bg := main.get_node_or_null("Background")
+		main.move_child(construction_rect, bg.get_index() + 1 if bg != null else 0)
+	return construction_rect
+
+
+# Описание стадии из Инспектора (или null, если не заполнено)
+func _stage_for(node_name: String, level: int) -> BuildingStage:
+	var arr: Array[BuildingStage]
+	match node_name:
+		"LeftBuilding": arr = left_stages
+		"RightBuilding": arr = right_stages
+		_: arr = center_stages
+	if level >= 1 and level <= arr.size():
+		return arr[level - 1]
+	return null
+
+
+# Позиция и размер: сначала правка по F3, потом Инспектор, потом значения по умолчанию
+func _rect_for(node_name: String, level: int) -> Array:
+	var key := "%s_%d" % [node_name, level]
+	var r := Rect2()
+	if debug_rects.has(key):
+		r = debug_rects[key]
+	else:
+		var st := _stage_for(node_name, level)
+		if st != null:
+			r = st.rect
+	if r.size == Vector2.ZERO:
+		return _default_rect_for(node_name, level)
+	return [r.position.x, r.position.y, r.end.x, r.end.y]
+
+
+func _play_appear(rect: TextureRect, stage: BuildingStage) -> void:
+	var kind := BuildingStage.Appear.POP
+	var time := 0.4
+	if stage != null:
+		kind = stage.appear
+		time = stage.appear_time
+
+	if rect.has_meta("appear_tween"):
+		var old = rect.get_meta("appear_tween")
+		if old != null and old.is_valid():
+			old.kill()
+	rect.scale = Vector2.ONE
+	rect.modulate.a = 1.0
+	if kind == BuildingStage.Appear.NONE:
+		return
+
+	# масштабируем от нижнего центра, чтобы постройка «росла» от земли
+	rect.pivot_offset = Vector2((rect.offset_right - rect.offset_left) / 2.0,
+			rect.offset_bottom - rect.offset_top)
+	var tween := create_tween()
+	rect.set_meta("appear_tween", tween)
+	match kind:
+		BuildingStage.Appear.FADE:
+			rect.modulate.a = 0.0
+			tween.tween_property(rect, "modulate:a", 1.0, time)
+		BuildingStage.Appear.POP:
+			rect.scale = Vector2(0.6, 0.6)
+			rect.modulate.a = 0.0
+			tween.set_parallel(true)
+			tween.tween_property(rect, "scale", Vector2.ONE, time) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tween.tween_property(rect, "modulate:a", 1.0, time * 0.5)
+		BuildingStage.Appear.RISE:
+			rect.scale = Vector2(1.0, 0.05)
+			tween.tween_property(rect, "scale", Vector2.ONE, time) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+var edit_mode := false
+var edit_part := "center"
+
+func _input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed:
+		return
+	if key.keycode == KEY_F3 and not key.echo:
+		edit_mode = not edit_mode
+		print("Режим правки текстур: ", "ВКЛ (1/2/3 - сторона, стрелки - двигать, +/- - размер, Shift - крупнее)" if edit_mode else "выкл")
+		return
+	if not edit_mode:
+		return
+
+	var step := 10.0 if key.shift_pressed else 1.0
+	var factor := 0.05 if key.shift_pressed else 0.01
+	match key.keycode:
+		KEY_1: edit_part = "left"
+		KEY_2: edit_part = "center"
+		KEY_3: edit_part = "right"
+		KEY_LEFT: _edit_rect(Vector2(-step, 0), 1.0)
+		KEY_RIGHT: _edit_rect(Vector2(step, 0), 1.0)
+		KEY_UP: _edit_rect(Vector2(0, -step), 1.0)
+		KEY_DOWN: _edit_rect(Vector2(0, step), 1.0)
+		KEY_EQUAL, KEY_KP_ADD: _edit_rect(Vector2.ZERO, 1.0 + factor)
+		KEY_MINUS, KEY_KP_SUBTRACT: _edit_rect(Vector2.ZERO, 1.0 - factor)
+		_: return
+	get_viewport().set_input_as_handled()
+
+
+func _edit_rect(move: Vector2, factor: float) -> void:
+	var node_name: String = PART_NODES[edit_part]
+	var level: int = maxi(part_levels[edit_part], 1)
+	var o: Array = _rect_for(node_name, level)
+	var r := Rect2(o[0], o[1], o[2] - o[0], o[3] - o[1])
+	# размер меняем от нижнего центра
+	var cx := r.position.x + r.size.x / 2.0
+	var bottom := r.end.y
+	r.size *= factor
+	r.position = Vector2(cx - r.size.x / 2.0, bottom - r.size.y) + move
+	debug_rects["%s_%d" % [node_name, level]] = r
+	print("%s, уровень %d:  Rect2(%.0f, %.0f, %.0f, %.0f)" % [
+		node_name, level, r.position.x, r.position.y, r.size.x, r.size.y])
+	refresh_camp()
