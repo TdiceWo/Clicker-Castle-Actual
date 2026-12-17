@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" uid="uid://bx6ux3aghgpfc" path="res://assets/sounds/background_music.mp3" id="8_gee14"]
 [ext_resource type="AudioStream" uid="uid://som812wh8dee" path="res://assets/sounds/upgrade_side_sound.MP3" id="10_dinhu"]
 [ext_resource type="AudioStream" uid="uid://ehf5ifuwu2so" path="res://assets/sounds/building_sound.MP3" id="11_kvuet"]
+[ext_resource type="PackedScene" path="res://scenes/merchant.tscn" id="21_merchant"]
 
 [sub_resource type="GDScript" id="GDScript_fc0e3"]
 script/source = "extends Button
@@ -499,6 +500,9 @@ bus = &"SFX"
 [node name="BuildingSound" type="AudioStreamPlayer2D" parent="Game" unique_id=428640831]
 stream = ExtResource("11_kvuet")
 bus = &"SFX"
+
+[node name="Merchant" parent="." unique_id=707788052 instance=ExtResource("21_merchant")]
+layout_mode = 1
 
 [node name="MusicPlayer" type="AudioStreamPlayer2D" parent="." unique_id=511363247]
 stream = ExtResource("8_gee14")

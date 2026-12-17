@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/merchant.gd" id="1_merchant"]
+[ext_resource type="Texture2D" uid="uid://cnp4a6x2f0jym" path="res://assets/img/camp_placeholder.png" id="2_ph"]
+[ext_resource type="AudioStream" path="res://assets/sounds/click_sound.wav" id="3_click"]
+[ext_resource type="AudioStream" path="res://assets/sounds/upgrade_side_sound.MP3" id="4_buy"]
+
+[node name="Merchant" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_merchant")
+
+[node name="MerchantButton" type="TextureButton" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -112.0
+offset_top = -132.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+texture_normal = ExtResource("2_ph")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="MerchantWindow" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -332.0
+offset_top = -402.0
+offset_right = -12.0
+offset_bottom = -140.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Box" type="VBoxContainer" parent="MerchantWindow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="MerchantWindow/Box"]
+layout_mode = 2
+text = "Торговец"
+horizontal_alignment = 1
+
+[node name="HammerButton" type="Button" parent="MerchantWindow/Box"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_mode = 0
+text = "Молот"
+
+[node name="PassiveHammerButton" type="Button" parent="MerchantWindow/Box"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_mode = 0
+text = "Молоты"
+
+[node name="PassiveSpadeButton" type="Button" parent="MerchantWindow/Box"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_mode = 0
+text = "Шпатели"
+
+[node name="PassiveBrickButton" type="Button" parent="MerchantWindow/Box"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_mode = 0
+text = "Кирпичи"
+
+[node name="PassiveHammer" type="TextureRect" parent="."]
+visible = false
+modulate = Color(0.8, 0.8, 0.9, 1)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -330.0
+offset_right = 32.0
+offset_bottom = -266.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("2_ph")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PassiveSpade" type="TextureRect" parent="."]
+visible = false
+modulate = Color(0.7, 1, 0.7, 1)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -300.0
+offset_right = -76.0
+offset_bottom = -236.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("2_ph")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PassiveBrick" type="TextureRect" parent="."]
+visible = false
+modulate = Color(1, 0.6, 0.5, 1)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 76.0
+offset_top = -300.0
+offset_right = 140.0
+offset_bottom = -236.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("2_ph")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ClickPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_click")
+bus = &"SFX"
+
+[node name="BuyPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_buy")
+bus = &"SFX"

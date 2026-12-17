@@ -46,7 +46,7 @@ const BUILDING_TEXTURES := {
 
 const SAVE_PATH := "user://save.json"
 const AUTOSAVE_SECONDS := 60.0
-const MAX_COINS := 100          # максимум монеток на земле
+const MAX_COINS := 300          # максимум монеток на земле
 const COLLECT_DELAY := 0.8     # пауза без кликов перед сбором (больше времени падения 0.35)
 
 # ---------- Состояние игры ----------
@@ -536,6 +536,7 @@ func buy_part(part: String) -> void:
 	part_levels[part] += 1
 	update_ui()
 	if part_levels[part] == 1:
+		upgrade_side_sound.play()   # звук первой постройки (центр / лево / право)
 		refresh_camp(true)          # 1 уровень работает как раньше
 	else:
 		_upgrade_side(part)         # 2 и 3 уровень: задержка и заглушка

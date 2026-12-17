@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cypqvr88lw4ln"
+path="res://.godot/imported/╨Э╨░╨╢╨░╤В╨╕╨╡ ╨║╨╜╨╛╨┐╨║╨╕.wav-94715c695830e3c51c5b26823e47c2e7.sample"
+
+[deps]
+
+source_file="res://assets/sounds/╨Э╨░╨╢╨░╤В╨╕╨╡ ╨║╨╜╨╛╨┐╨║╨╕.wav"
+dest_files=["res://.godot/imported/╨Э╨░╨╢╨░╤В╨╕╨╡ ╨║╨╜╨╛╨┐╨║╨╕.wav-94715c695830e3c51c5b26823e47c2e7.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
